@@ -44,7 +44,8 @@ test('pauseWhenIdle is exposed in Settings and wired through BarWidget and Servi
   assert.match(serviceQml, /property bool popupOpen:\s*false/);
   assert.match(serviceQml, /property bool pauseWhenIdle:\s*false/);
   assert.match(serviceQml, /readonly property bool activePolling:\s*Virsh\.shouldPoll\(/);
-  assert.match(serviceQml, /id:\s*pollTimer[^}]*running:\s*service\.activePolling/);
-  assert.doesNotMatch(serviceQml, /id:\s*pollTimer[^}]*triggeredOnStart:\s*true/);
+  const pollTimer = serviceQml.match(/Timer\s*\{[^}]*running:\s*service\.activePolling[^}]*\}/);
+  assert.ok(pollTimer, 'poll Timer runs on activePolling');
+  assert.doesNotMatch(pollTimer[0], /triggeredOnStart/);
   assert.match(serviceQml, /Component\.onCompleted:\s*if\s*\(!poll\.running\)\s*refresh\(\)/);
 });

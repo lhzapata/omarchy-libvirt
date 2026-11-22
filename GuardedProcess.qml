@@ -1,8 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// Process with bounded lifetime and output. Limits are enforced in the shared
-// shell process, so a stuck or noisy child cannot grow collectors indefinitely.
+// Shares the shell process, so a stuck or noisy child is killed rather than buffered.
 Process {
   id: root
 
@@ -34,8 +33,7 @@ Process {
   }
 
   stdout: StdioCollector {
-    // `data` is an ArrayBuffer in Qt 6. Stream updates are required so the
-    // producer is stopped near the bound instead of only after EOF.
+    // Streamed so the cap fires mid-output, not at EOF; `data` is an ArrayBuffer.
     waitForEnd: false
     onDataChanged: {
       if (data.byteLength > root.maxStdoutBytes) root.failForOutput("stdout")

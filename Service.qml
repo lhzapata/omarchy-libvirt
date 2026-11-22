@@ -34,8 +34,7 @@ Item {
   property string actionError: ""
   property bool busy: false
 
-  // Child-process availability controls. Read probes are short; mutations get
-  // more time but remain finite. Output bounds are bytes per stream.
+  // Finite even for mutations: a hung virsh would otherwise hold `busy` forever.
   readonly property int probeTimeoutMs: 10000
   readonly property int actionTimeoutMs: 30000
   readonly property int maxProbeOutputBytes: 1048576
@@ -216,14 +215,12 @@ Item {
     }
   }
 
-  // When pauseWhenIdle is enabled, poll only while the popup is open or a domain
-  // is live/in transition so `virtqemud --timeout=120` can exit when idle.
+  // pauseWhenIdle stops an idle poll so `virtqemud --timeout=120` can exit.
   readonly property bool activePolling: Virsh.shouldPoll(
     pauseWhenIdle, popupOpen, runningCount, pausedCount, busy, Object.keys(shutdownAt).length > 0
   )
 
   Timer {
-    id: pollTimer
     running: service.activePolling
     interval: service.interval * 1000
     repeat: true
