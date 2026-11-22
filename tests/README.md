@@ -43,3 +43,16 @@ The same file checks which setup lines each notice shows: packages alone on
 `qemu:///system`; the network or `dnsmasq` fix when a start fails for either. A
 network name read from virsh's error that is not a plain identifier falls back
 to `default`.
+
+## Idle polling and process guard tests
+
+`idle-polling.cjs` covers `Virsh.shouldPoll`: with `pauseWhenIdle` off the poll
+always runs, and with it on the poll runs only while the popup is open, a domain
+is running or paused, an action is in flight or a shutdown is pending. It also
+checks that the setting is wired from `Settings` through `BarWidget` to
+`Service`, and that the startup probe no longer depends on `triggeredOnStart`.
+
+`process-guards.cjs` checks that `GuardedProcess.qml` keeps its deadline, its
+`SIGTERM`/`SIGKILL` escalation and its streamed byte caps, and that every process
+in `Service.qml` is a `GuardedProcess`. Both files read source and helpers only;
+they start no QML, virsh or VM.

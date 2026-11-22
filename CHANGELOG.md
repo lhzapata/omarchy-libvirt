@@ -3,6 +3,20 @@
 Notable changes to Omarchy qemu widget. Versions are the `version` field in
 `manifest.json`, and follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] — 2026-11-22
+
+- **Polling can pause when idle** (#7, thanks @lhzapata). The new
+  `pauseWhenIdle` setting, off by default and also under Settings → Behaviour,
+  stops the background poll while the popup is closed and no domain is running,
+  paused or mid-action. That lets a session `virtqemud --timeout=120` exit. Opening
+  the popup, middle-click, scroll and IPC `refresh` still poll at once. A domain
+  started outside the widget shows up in the bar on the next of those.
+- **Every `virsh` call is bounded** (#7). Probes are stopped after 10 s and
+  actions after 30 s (`SIGTERM`, then `SIGKILL`), and a child printing more than
+  1 MiB of data or 64 KiB of diagnostics is killed. A hung `virsh` can no longer
+  leave the popup greyed out, and a runaway one cannot grow the shell's memory.
+  Output from a stopped call is discarded, never half-parsed.
+
 ## [1.10.2] — 2026-11-01
 
 - **Notices show the setup that fixes them, picked by connection.** A missing
